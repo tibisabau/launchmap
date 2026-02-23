@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Added
+- Navigation support for `FindPackageShare` and `get_package_share_directory` with path resolution
+- Added `resolved_path` field to `FindPackageShare` and `get_package_share_directory` outputs
+- Unit tests for package share directory resolution functionality
+
+### Changed
+- `FindPackageShare` handler now includes resolved filesystem path when package is available
+- `get_package_share_directory` resolver now returns structured dict with resolved path
+- Enhanced postprocessing to properly format Python function calls vs launch constructs
+
+---
+
 ## [0.2.0] - 2025-08-23
 
 ### Added

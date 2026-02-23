@@ -35,7 +35,19 @@ def simplify_launch_configurations(obj):
 
 def format_symbolic_part(part):
     if isinstance(part, dict):
-        return simplify_launch_configurations(part)
+        type_key = part.get("type", "")
+        simplified = simplify_launch_configurations(part)
+        # Add quotes for Python function calls (lowercase type names),
+        # but not for launch constructs (capitalized type names like FindPackageShare)
+        if (
+            isinstance(simplified, str)
+            and simplified.startswith("${")
+            and simplified.endswith("}")
+            and type_key
+            and type_key[0].islower()
+        ):
+            return f"'{simplified}'"
+        return simplified
     elif isinstance(part, str):
         return f"'{part}'"
     else:
@@ -60,6 +72,11 @@ def _simplify_path_join(obj):
 def _simplify_find_package(obj):
     package = obj.get("package")
     return f"${{FindPackageShare:{package}}}"
+
+
+def _simplify_get_package_share_directory(obj):
+    package = obj.get("package")
+    return f"${{get_package_share_directory:{package}}}"
 
 
 def _simplify_find_executable(obj):
@@ -91,6 +108,7 @@ simplifier_registry = {
     "EnvironmentVariable": _simplify_environment_variable,
     "PathJoinSubstitution": _simplify_path_join,
     "FindPackageShare": _simplify_find_package,
+    "get_package_share_directory": _simplify_get_package_share_directory,
     "Command": _simplify_command,
     "FindExecutable": _simplify_find_executable,
     "ThisLaunchFileDir": _simplify_this_launch_file_dir,

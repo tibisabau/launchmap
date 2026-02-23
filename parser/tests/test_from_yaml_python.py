@@ -120,3 +120,11 @@ def test_custom_handlers_parsing(code, expected):
     result = parse_launch_string(code, suffix=".py")
     for key in ["arguments", "nodes", "launch_argument_usages", "custom_components"]:
         assert result.get(key, []) == expected.get(key, [])
+
+
+@pytest.mark.parametrize("code,expected",
+                         load_yaml_tests("test_cases/python/package_resolution_tests.yaml"))
+def test_package_resolution(code, expected):
+    result = parse_launch_string(code, suffix=".py")
+    for key in ["arguments", "includes", "launch_argument_usages"]:
+        assert result.get(key, []) == expected.get(key, [])

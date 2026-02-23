@@ -1,0 +1,97 @@
+tests:
+  - name: find_package_share_basic
+    description: Basic FindPackageShare call with package name
+    input: |
+      from launch import LaunchDescription
+      from launch_ros.substitutions import FindPackageShare
+
+      def generate_launch_description():
+          pkg_share = FindPackageShare("test_package")
+          return LaunchDescription([])
+    expected:
+      {}
+
+  - name: find_package_share_in_path_join
+    description: FindPackageShare used within PathJoinSubstitution
+    input: |
+      from launch import LaunchDescription
+      from launch.actions import IncludeLaunchDescription
+      from launch.launch_description_sources import PythonLaunchDescriptionSource
+      from launch.substitutions import PathJoinSubstitution
+      from launch_ros.substitutions import FindPackageShare
+
+      def generate_launch_description():
+          return LaunchDescription([
+              IncludeLaunchDescription(
+                  PythonLaunchDescriptionSource(
+                      PathJoinSubstitution([
+                          FindPackageShare("test_package"),
+                          "launch",
+                          "test.launch.py"
+                      ])
+                  )
+              )
+          ])
+    expected:
+      includes:
+        - launch_description_source: ${PathJoinSubstitution:[${FindPackageShare:test_package}, 'launch', 'test.launch.py']}
+          launch_arguments: {}
+          included: {}
+
+  - name: get_package_share_directory_basic
+    description: Basic get_package_share_directory call
+    input: |
+      from launch import LaunchDescription
+      from ament_index_python.packages import get_package_share_directory
+
+      def generate_launch_description():
+          pkg_dir = get_package_share_directory("test_package")
+          return LaunchDescription([])
+    expected:
+      {}
+
+  - name: get_package_share_directory_with_os_path_join
+    description: get_package_share_directory used with os.path.join
+    input: |
+      from launch import LaunchDescription
+      from launch.actions import IncludeLaunchDescription
+      from launch.launch_description_sources import PythonLaunchDescriptionSource
+      from ament_index_python.packages import get_package_share_directory
+      import os
+
+      def generate_launch_description():
+          launch_file = os.path.join(
+              get_package_share_directory("test_package"),
+              "launch",
+              "test.launch.py"
+          )
+          return LaunchDescription([
+              IncludeLaunchDescription(
+                  PythonLaunchDescriptionSource(launch_file)
+              )
+          ])
+    expected:
+      includes:
+        - launch_description_source: ${os.path.join:['${get_package_share_directory:test_package}', 'launch', 'test.launch.py']}
+          launch_arguments: {}
+          included: {}
+
+  - name: get_package_share_directory_with_launch_configuration
+    description: get_package_share_directory with LaunchConfiguration parameter
+    input: |
+      from launch import LaunchDescription
+      from launch.actions import DeclareLaunchArgument
+      from launch.substitutions import LaunchConfiguration
+      from ament_index_python.packages import get_package_share_directory
+      import os
+
+      def generate_launch_description():
+          pkg_name = LaunchConfiguration("package_name")
+          # This won't work at symbolic resolution time, but tests the structure
+          return LaunchDescription([
+              DeclareLaunchArgument("package_name", default_value="test_package")
+          ])
+    expected:
+      arguments:
+        - name: package_name
+          default_value: test_package

@@ -16,6 +16,7 @@ import ast
 
 from parser.context import ParseContext
 from parser.parser.registry import register_handler
+from parser.resolution.resolvers.package_path_resolver import resolve_package_share_path
 from parser.resolution.utils import resolve_call_signature
 
 
@@ -25,4 +26,12 @@ def handle_find_package_share(node: ast.Call, context: ParseContext) -> dict:
     if not args:
         raise ValueError("FindPackageShare requires a package name.")
 
-    return {"type": "FindPackageShare", "package": args[0]}
+    package_name = args[0]
+    result = {"type": "FindPackageShare", "package": package_name}
+    
+    # Attempt to resolve the actual path
+    resolved_path = resolve_package_share_path(package_name)
+    if resolved_path is not None:
+        result["resolved_path"] = resolved_path
+    
+    return result

@@ -16,6 +16,7 @@ import ast
 
 from parser.parser.postprocessing import simplify_launch_configurations
 from parser.resolution.resolution_registry import register_resolver
+from parser.resolution.resolvers.package_path_resolver import resolve_package_share_path
 
 
 @register_resolver(ast.Call, priority=10)
@@ -28,4 +29,16 @@ def resolve_get_package_share_directory(node: ast.Call, engine):
         raise ValueError("get_package_share_directory expects 1 argument")
 
     arg = engine.resolve(node.args[0])
-    return f"${{get_package_share_directory:{simplify_launch_configurations(arg)}}}"
+    package_name = simplify_launch_configurations(arg)
+    
+    result = {
+        "type": "get_package_share_directory",
+        "package": package_name,
+    }
+    
+    # Attempt to resolve the actual path
+    resolved_path = resolve_package_share_path(package_name)
+    if resolved_path is not None:
+        result["resolved_path"] = resolved_path
+    
+    return result
