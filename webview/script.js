@@ -27,3 +27,19 @@ const vscode = acquireVsCodeApi();
 document.getElementById('export-btn')?.addEventListener('click', () => {
   vscode.postMessage({ type: 'export-json' });
 });
+
+// Announcement Banner Logic
+const announcementBanner = document.getElementById('announcement-banner');
+const dismissButton = document.getElementById('dismiss-banner');
+
+// Check if banner was previously dismissed
+const bannerDismissed = localStorage.getItem('announcementBannerDismissed');
+if (bannerDismissed === 'true') {
+  announcementBanner?.classList.add('hidden');
+}
+
+// Handle dismiss button click
+dismissButton?.addEventListener('click', () => {
+  announcementBanner?.classList.add('hidden');
+  localStorage.setItem('announcementBannerDismissed', 'true');
+});

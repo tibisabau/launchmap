@@ -38,6 +38,10 @@ export function getWebviewHtml(
       <link href="${styleUri}" rel="stylesheet">
   </head>
   <body>
+      <div id="announcement-banner" class="announcement-banner">
+        <span class="announcement-text">💬 Join our Discord</span>
+        <button id="dismiss-banner" class="dismiss-btn" aria-label="Dismiss announcement">❌</button>
+      </div>
       <button id="export-btn">💾 Export JSON</button>
       <div id="editor"></div>
       <div id="watermark">
